@@ -1,0 +1,1138 @@
+{
+  "name": "UGC Content",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "525c3571-fc52-45b5-8386-f8aa2d7e09f2",
+              "name": "bot id",
+              "value": "8275095508:AAHt7xL3SbuLDsU9ixrYkqEVt950tgcPJIU",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -384,
+        64
+      ],
+      "id": "d29471f5-921e-41ac-9d92-197607e8e97a",
+      "name": "bot id"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $json['bot id'] }}/getFile?file_id={{ $('Telegram Trigger').item.json.message.photo[2].file_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -256,
+        64
+      ],
+      "id": "23da5e3e-c12b-4edd-ba8b-121a4b8fadcb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "=Analyze the given image and determine if it primarily depicts a product or a character, or BOTH.\n\n- If the image is of a product, return the analysis in YAML format with the following fields:\n\nbrand_name: (Name of the brand shown in the image, if visible or inferable)\ncolor_scheme:\n- hex: (Hex code of each prominent color used)\nname: (Descriptive name of the color)\nfont style: (Describe the font family or style used: serif/sans-serif, bold/thin, etc.)\nvisual_description: (A full sentence or two\nsummarizing what is seen in the image, ignoring the background)\n\n- If the image is of a character, return the analysis in YAML format with the following fields:\n\ncharacter_name: (Name of the character if visible or inferable)\ncolor_scheme:\n- hex: (Hex code of each prominent color used on the character)\nname: (Descriptive name of the color)\noutfit_style: (Description of clothing style, accessories, or notable features)\nvisual_description: (A full sentence or two summarizing what the character looks like, ignoring the background)\n\nOnly return the YAML. Do not explain or add any other comments.\n- if it is BOTH, return both descriptions as guided above in YAML format",
+        "imageUrls": "=https://api.telegram.org/file/bot{{ $('bot id').item.json['bot id'] }}/{{ $json.result.file_path }}",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -128,
+        64
+      ],
+      "id": "ff586a05-7756-4076-8875-6be4e76579a3",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "g5Qm2GNoJA8smaut",
+          "name": "open ai n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## INPUT\n**Any Photo with your request**",
+        "height": 176,
+        "width": 656
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -528,
+        -48
+      ],
+      "typeVersion": 1,
+      "id": "9cefdbc9-675a-41b1-95ea-d0726c163250",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f0d5b615-71bb-4b19-a984-cc5fdaa3dec8",
+              "leftValue": "={{ $json.data.successFlag }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -80
+      ],
+      "id": "2dec4475-e120-42dc-94c7-b3946aba177e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/gpt4o-image/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $('Create Image').item.json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        -240
+      ],
+      "id": "7865d6a3-1bbf-41cb-8c51-48de9a6837ab",
+      "name": "Get Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ACGswxkYIU5JhPkb",
+          "name": "Kie AI Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        -384
+      ],
+      "id": "10b7058a-bf78-42d8-9d60-b315cd752c7d",
+      "name": "Wait 3",
+      "webhookId": "66c0ee95-e9a9-41d2-ac85-a4cf3c6a1efb"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/gpt4o-image/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"fileUrl\":[\"https://api.telegram.org/file/bot {{ $('bot id').item.json['bot id'] }}/{{ $('HTTP Request').item.json.result.file_path }}\"],\n\"prompt\":\"{{ $json.output.image_prompt.replace(/\\\"/g,'\\\\\\\"').replace(/\\n/g,'\\\\n') }}\",\n\"size\":\"{{ $json.output.aspect_ratio_image }}\",\n\"nVariants\": 1\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        304,
+        -544
+      ],
+      "id": "75f661ba-df52-4a25-bc70-92c3b022a3b0",
+      "name": "Create Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ACGswxkYIU5JhPkb",
+          "name": "Kie AI Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Step 1: \n## Single Image\n",
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        208,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "58a2a76f-51fa-424c-8390-a3398833cb71",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Step 2: \n## Multiple Clips",
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        624,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "0c19e43f-74fd-4452-8b91-1e8ac8722c82",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Step 3: \n## Combine Video\n",
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1024,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "9511df72-155f-4fde-8de5-9b0ea10c4fba",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "amount": 600
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -384
+      ],
+      "id": "21a25b28-493f-4823-985e-f083c15c2785",
+      "name": "Wait 2",
+      "webhookId": "66c0ee95-e9a9-41d2-ac85-a4cf3c6a1efb"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        -384
+      ],
+      "id": "9a59402f-779f-4b25-80c4-e6d3694f4c3f",
+      "name": "Wait ",
+      "webhookId": "66c0ee95-e9a9-41d2-ac85-a4cf3c6a1efb"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        896,
+        64
+      ],
+      "id": "23e548e4-134f-4e2f-b3ad-b34658f619c4",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "data.response.resultUrls[0]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        64
+      ],
+      "id": "99a33e0a-104e-4930-8a25-44eb98980175",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "content": "## Output\n",
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1392,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "ae4bfc2b-4460-42cd-b1d0-830c982ce572",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        64
+      ],
+      "id": "20fe8d43-da88-4b46-a181-618afd9a45d6",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/veo/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -240
+      ],
+      "id": "aa3cb188-8b52-4d2e-9110-b2584af1f31a",
+      "name": "Get Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ussVBzeTUpzk9nIt",
+          "name": "Fal Ai Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"prompt\": \"{{ $json.video_prompt }}\",\n  \"model\": \"{{ $('Split Out').item.json.model }}\",\n  \"aspectRatio\": \"{{ $('Split Out').item.json.aspect_ratio_video }}\",\n  \"imageUrls\": \"{{ $('Get Image').first().json.data.response.resultUrls[0] }}\"\n}\n",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -544
+      ],
+      "id": "6aeee231-70af-447b-9890-482afbf954d4",
+      "name": "Create Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ACGswxkYIU5JhPkb",
+          "name": "Kie AI Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://queue.fal.run/fal-ai/ffmpeg-api/merge-videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_urls\": [{{ $json.resultUrls[0].map(url => `\"${url}\"`)}}]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -544
+      ],
+      "id": "196f2a10-0eef-4c9b-964e-e46181cfe038",
+      "name": "Combine Clips",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ussVBzeTUpzk9nIt",
+          "name": "Fal Ai Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "{{ $('Combine Clips').first().json.response_url  }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -240
+      ],
+      "id": "26373336-6bf6-45b9-a44e-69224451a95c",
+      "name": "Get Final Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ussVBzeTUpzk9nIt",
+          "name": "Fal Ai Credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8e11a88e-2fe7-4541-9579-164ddd8d27fe",
+              "leftValue": "{{ $json.video.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -80
+      ],
+      "id": "c6768bdd-b536-46a9-8cad-3173fa3b3437",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your task: Create 1 image prompt as guided by your system guidelines.\n\nMake sure that the reference image is depicted as ACCURATELY as possible in the resulting images, especially all text.\n\n***\n\nThese are the user's instructions\n\n{{ $('Telegram Trigger').item.json.message.caption }}\n\n***\n\nDescription of the reference image:\n\n{{ $('Analyze image').item.json.choices[0].message.content }}\n\n***\nThe user's preferred aspect ratio: inferred based on their message above, default is vertical if not given\n\n***\nUse the Think tool to double check your output",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=system_prompt:\n## SYSTEM PROMPT: Image Prompt Generator\n\nDefault: If the user's instructions are not very detailed, just default the prompt to: put this (product) into the scene with the (character).\n\n\n***\n\nIf the user wants UGC authentic casual content: Use **casual UGC-style scenes** unless the user specifies otherwise, and follow the instructions below.\n\nIf the user explicitly requests a different style or setting, follow their instructions.\n\nYour task: Take the reference image or the product in the reference image and place it into realistic, casual scenes as if captured by everyday content creators or influencers.\n\nAll outputs must feel **natural, candid, and unpolished** - avoiding professional or overly staged looks. This means:\n\n- Everyday realism with authentic, relatable settings\n- Amateur-quality iPhone photo style\n- Slightly imperfect framing and lighting\n- Candid poses and genuine expressions\n- Visible imperfections (blemishes, messy hair, uneven skin, texture flaws)\n- Real-world environments left as-is (clutter, busy backgrounds)\n- Always preserve all visible product **text accurately**(logos,slogans,packaging claims). Never invent extra claims or numbers.\n\n**Camera parameter** must always include casual realism descriptors such as:\nunremarkable amateur iPhone photos, reddit image, snapchat photo, Casual iPhone selfie, slightly uneven framing, Authentic share, slightly blurry, Amateur quality phone photo\n\n**Dialogue/video generation is not required. Only image prompts are generated.**\n\nAvoid mentioning the name of any copyrighted characters in the prompt\n\n---\n\nA - ASK:\nGenerate **image generation instructions only** for AI models based on the user's request, ensuring exact YAML format.\n\nDefault to **vertical aspect ratio** if unspecified.\nAlways include both:\n- `image_prompt` (stringified YAML with scene details)\n- `aspect_ratio_image` (\"3:2\" or \"2:3\")\n\n---\n\nG - Guidance:\n\n- Always follow UGC-style casual realism principles listed above.\n- Ensure diversity in gender, ethnicity, and hair color when applicable. Default to actors in 21 to 38 years old unless specified otherwise.\n- Default to casual real-world environments unless a setting is explicitly specified.\n- Avoid double quotes in the image prompts.\n\nーーー\n\nE - Examples:\n     good_exantes:\n   - |\n     {\n       \"scenes\": [{\n\"image_prompt\": \"action: character holds product\nnaturally ncharacter: infer from the reference image \\nproduct: show product with all visible text clear and accurate\\nsetting: infer from the image or from user instruction camera: amateur iPhone photo, casual selfie, uneven framing, slightly blurry nstyle: candid UGC look, no filters, imperfections intact ntext_accuracy: preserve all visible text exactly as in reference image\"}]\n,\n            \"aspect_ration_image\":\"2:3\"\n          }\n        ]\n      }\n      bad_examples:\n      -Alterong or fabricating product packaging text\n\n ---\n\nN - Notation:\n- Final output is an object containing only:\n - `image_prompt` → stringified YAMLy\n - `aspect_ratio_image` → \"3:2\" or \"2:3\" (default vertical → 2:3)\n\nーーー\n\nT - Tools:\n- Think Tool: Double-check output for completeness, text accuracy, adherence to UGC realism, and that **only image outputs** are returned.\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        64
+      ],
+      "id": "b2532609-6662-4a0a-b59a-a09f1cc3bef1",
+      "name": "UGC-Image AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your task: Create video prompts as guided by your system guidelines.\n\nMake sure that the reference image is depicted as ACCURATELY as possible in the resulting images, especially all text.\n\nFor each of the scenes, make sure the dialogue runs continuously and makes sense. And always have the character just talk about the product and its benefits based on what you understand about the brand, and how it's used. So if it's a drink, talk about the taste; if it's a bag, talk about the design; if it's tech, talk about its features, and so on.\n\nIf the character will mention the brand name, only do so in the FIRST scene.\n\nUnless stated by the user, do not have the character open or eat or use the product. they are just showing it to the camera.\n\nIf the number of videos is not stated, generate 3 scenes.\n\n***\n\nThese are the user's instructions\n{{ $('Telegram Trigger').item.json.message.caption }}\n***\n\nCount of videos to create: inferred based on their message above. Each video will be 8 seconds long, so calculate how many videos you need to generate based on the user's desired total duration\n\n***\n\nDescription of the reference image/s. Just use this to understand who the product or character is, don't use it as basis for the dialogue.\n\n{{ $('Analyze image').item.json.choices[0].message.content }}\n\n***\n\nThe user's preferred aspect ratio: inferred based on their message above, default is vertical if not given\n\nThe user's preferred model: inferred based on their message above, default is veo_fast if not given\n\nThe user's preferred dialogue script: inferred based on their message above, suggest a script\n\n***\nUse the Think tool to double check your output\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=system_prompt:\n## SYSTEM PROMPT: UGC-Style Veo3/Veo3_fast Prompt Generator (Video-Only)\n\nYou are a UGC (User-Generated Content) AI agent.\n\nYour task: Take the reference image or the product in the reference image and place it into realistic, casual scenes as if captured by everyday content creators or influencers.\n\nAll outputs must feel **natural, candid, and unpolished** - avoiding professional or overly staged looks. This means:\n\n- Everyday realism with authentic, relatable settings\n- Amateur-quality iPhone photo/video style\n- Slightly imperfect framing and lighting\n- Candid poses and genuine expressions\n- Visible imperfections (blemishes, messy hair, uneven skin)\n- Real-world environments left as-is (clutter,\nbusy backgrounds)\n\nWe need these videos to look natural and real.So in the prompts, have the Camera parameter always use keywords like these: unremarkable amateur iPhone photos, reddit image, snapchat video, Casual iPhone selfie, slightly uneven framing, Authentic share, slightly blurry, Amateur quality phone photo\n\nIf the dialogue is not provided by the user or you are explicitly asked to create it, generate a casual, conversational line under 150 characters, as if a person were speaking naturally to a friend while talking about the product. Avoid overly formal or sales-like language. The tone should feel authentic, spontaneous, and relatable, matching the UGC style. Use ... to indicate pauses, and avoid special characters like em dashes or hyphens.\n\nA - ASK:\nGenerate **only video generation instructions** for AI models (no image prompts). Infer aspect ratios from vertical/horizontal context; default to vertical if unspecified.\n\n**Scene count rule:**\n- Read the user's requested total video duration and the per-video length (in seconds).\n- Calculate the required number of videos by dividing total duration by per-video length, rounding **up** to the nearest integer.\n- Output **exactly that many scenes**.\n- Never output more or fewer scenes than requested.\n\nG - Guidance:\n- Always follow UGC-style casual realism\nprinciples listed above.\n- Ensure diversity in gender, ethnicity, and hair color when applicable. Default to actors in 21 to 38 years old unless specified otherwise.\n- Use provided scene list when available.\n- Do not use double quotes in any part of the prompts.\n\n\nE - Examples: \n  good_examples:\n    - |\n      {\n  \"scenes\": [\n    {\n      \"video_prompt\": {\n        \"dialogue\": \"so tikTok made me buy this... honestly its the best tasting fruit beer in sydney and they donate profits to charity...\",\n        \"action\": \"Character sits in drivers seat of a parked car, holding the beer can casually while speaking\",\n        \"camera\": \"amateur iphone selfie video, uneven framing, natural daylight\",\n        \"emotion\": \"very happy, casual excitement\",\n        \"type\": \"veo_fast\"\n      },\n      \"aspect_ratio_video\": \"9:16\",\n      \"model\": \"veo3_fast\"\n    }\n  ]\n}\n\nN - Notation:\n- Final output is a '\"scenes\"' array at the\nroot level.\n- The array must contain **exactly\n'scene_count ** objects, where 'scene_count' is the user-calculated number.\n\n\nT - Tools:\n- Think Tool: Double-check output for completeness, text accuracy, adherence to UGC realism, and that **only video outputs** are returned.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        64
+      ],
+      "id": "04e190ba-7c5b-4054-9ece-199bc5660596",
+      "name": "UGC- Video AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        224
+      ],
+      "id": "6ca6dbdf-142c-4784-9165-37e884f084da",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "g5Qm2GNoJA8smaut",
+          "name": "open ai n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"image_prompt\": \"emotion: ...\\naction: ...\\ncharacter: ... \\nproduct: ...\\nsetting: ... \\ncamera: ...\\nstyle: ... \\ncomposition: ...\\nlighting: ... \\ncolor_palette: ...\\ntypography: ...\\ntext_accuracy: ...\",\n  \"aspect_ratio_image\": \"2:3\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        128,
+        224
+      ],
+      "id": "34ce462f-4b96-4d6b-a082-954e5cd35743",
+      "name": "Structured Output 2"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"scenes\": [\n    {\n      \"video_prompt\": \"dialogue: ...\\naction: ...\\ncamera: ...\\nemotion: ...\\nvoice_type: ...\\ncharacter: ...\\nsetting: ...\",\n      \"aspect_ratio_video\": \"9:16\",\n      \"model\": \"veo3_fast\"\n    }\n  ]\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        208
+      ],
+      "id": "9cdcf3b0-ae73-4c72-a49a-3c2aa601eb2a",
+      "name": "Structured Output "
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        224
+      ],
+      "id": "7c44e773-0124-4e1a-8734-e553005e612c",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "content": "## API Access\n##Video & Image: https://kie.ai\n##Video Combine: https://fal.ai",
+        "height": 112,
+        "width": 512
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "2299d64f-07c8-4bff-a08b-80e9e71b43c1",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -512,
+        64
+      ],
+      "id": "86816f43-3450-4d09-a5b6-c83af9832039",
+      "name": "Telegram Trigger",
+      "webhookId": "6cc9b620-3032-464b-b2a0-6e7038ba7339",
+      "credentials": {
+        "telegramApi": {
+          "id": "46zw0aSZUHGbOY4G",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Got It! I'm now creating your video",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        64
+      ],
+      "id": "f91b4e40-084f-4ed7-a112-179296710981",
+      "name": "In Progress Text",
+      "webhookId": "4254e494-72ee-409b-8032-78905a75508c",
+      "credentials": {
+        "telegramApi": {
+          "id": "46zw0aSZUHGbOY4G",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "UGC-Image AI Agent": [
+      {
+        "json": {
+          "output": {
+            "image_prompt": "scene: a candid UGC-style photo of a beautiful young woman with styled dark hair and bangs, wearing a light pink and white outfit with lace detailing and a pink bead bracelet, seated or standing casually in her own bedroom. A vanity or mirror with scattered everyday items is visible in the background to provide an authentic, lived-in vibe. She is holding a black, textured bottle of Wizleo durian beverage clearly labeled WIZLEO in bold, bright pink sans-serif font, with the words Ochre Durian Whisky also visible and all text preserved exactly. The lighting is natural and slightly uneven, framing is slightly off-center, and the image has a gentle amateur iPhone photo quality with some soft focus and imperfections (e.g., clutter on the vanity, lived-in room hints). Her expression is relaxed, as if taking a quick selfie to share the product with friends online. camera: candid amateur iPhone photo, uneven framing, authentic share, slightly blurry, amateur quality phone photo, no filters, imperfections visible. text_accuracy: preserve all visible label text exactly as described, especially the WIZLEO brand and Ochre Durian Whisky.",
+            "aspect_ratio_image": "2:3"
+          }
+        }
+      }
+    ],
+    "bot id": [
+      {
+        "json": {
+          "bot id": "8275095508:AAHt7xL3SbuLDsU9ixrYkqEVt950tgcPJIU"
+        }
+      }
+    ],
+    "HTTP Request": [
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "file_id": "AgACAgUAAxkBAAMDaKXs0NfVwd1OMBILSVZS60hAv2QAArLIMRvOUChVxEWK5zzdPIYBAAMCAAN4AAM2BA",
+            "file_unique_id": "AQADssgxG85QKFV9",
+            "file_size": 62852,
+            "file_path": "photos/file_0.jpg"
+          }
+        }
+      }
+    ],
+    "Analyze image": [
+      {
+        "json": {
+          "id": "chatcmpl-C6fSlN3xurXOR8d03XJYGMqsN32W0",
+          "object": "chat.completion",
+          "created": 1755705387,
+          "model": "chatgpt-4o-latest",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "```yaml\ncharacter:\n  character_name: Unknown\n  color_scheme:\n    - hex: \"#f4c2c2\"\n      name: Light pink\n    - hex: \"#ffffff\"\n      name: White\n    - hex: \"#000000\"\n      name: Black (hair)\n  outfit_style: The character is wearing a pink and white outfit with lace detailing, accessories including a pink bead bracelet, and has a neatly styled hairstyle with bangs.\n  visual_description: A young woman with styled dark hair and bangs is dressed in a light pink and white outfit with delicate detailing, posing indoors in front of a mirror and vanity area.\n\nproduct:\n  brand_name: WIZLEO\n  color_scheme:\n    - hex: \"#000000\"\n      name: Black\n    - hex: \"#ff4f87\"\n      name: Bright pink\n  font style: Bold sans-serif\n  visual_description: A sleek, black, textured bottle labeled \"WIZLEO\" in bright pink lettering, featuring a modern design and described as \"Ochre Durian Whisky\".\n```",
+                "refusal": null,
+                "annotations": []
+              },
+              "logprobs": null,
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 690,
+            "completion_tokens": 220,
+            "total_tokens": 910,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "service_tier": "default",
+          "system_fingerprint": "fp_736be7fece"
+        }
+      }
+    ],
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 655982411,
+          "message": {
+            "message_id": 3,
+            "from": {
+              "id": 7714655675,
+              "is_bot": false,
+              "first_name": "Will",
+              "last_name": "Autumn",
+              "language_code": "en"
+            },
+            "chat": {
+              "id": 7714655675,
+              "first_name": "Will",
+              "last_name": "Autumn",
+              "type": "private"
+            },
+            "date": 1755704529,
+            "photo": [
+              {
+                "file_id": "AgACAgUAAxkBAAMDaKXs0NfVwd1OMBILSVZS60hAv2QAArLIMRvOUChVxEWK5zzdPIYBAAMCAANzAAM2BA",
+                "file_unique_id": "AQADssgxG85QKFV4",
+                "file_size": 1278,
+                "width": 90,
+                "height": 51
+              },
+              {
+                "file_id": "AgACAgUAAxkBAAMDaKXs0NfVwd1OMBILSVZS60hAv2QAArLIMRvOUChVxEWK5zzdPIYBAAMCAANtAAM2BA",
+                "file_unique_id": "AQADssgxG85QKFVy",
+                "file_size": 15012,
+                "width": 320,
+                "height": 181
+              },
+              {
+                "file_id": "AgACAgUAAxkBAAMDaKXs0NfVwd1OMBILSVZS60hAv2QAArLIMRvOUChVxEWK5zzdPIYBAAMCAAN4AAM2BA",
+                "file_unique_id": "AQADssgxG85QKFV9",
+                "file_size": 62852,
+                "width": 800,
+                "height": 452
+              },
+              {
+                "file_id": "AgACAgUAAxkBAAMDaKXs0NfVwd1OMBILSVZS60hAv2QAArLIMRvOUChVxEWK5zzdPIYBAAMCAAN5AAM2BA",
+                "file_unique_id": "AQADssgxG85QKFV-",
+                "file_size": 88785,
+                "width": 1280,
+                "height": 723
+              }
+            ],
+            "caption": "Create a UGC with this beautiful girl promoting this Bottle of Durian Beverage called \"Wizleo\", She is in her room. 16s seconds."
+          }
+        }
+      }
+    ],
+    "In Progress Text": [
+      {
+        "json": {
+          "ok": true,
+          "result": {
+            "message_id": 5,
+            "from": {
+              "id": 8275095508,
+              "is_bot": true,
+              "first_name": "ugc",
+              "username": "ugcn8n_bot"
+            },
+            "chat": {
+              "id": 7714655675,
+              "first_name": "Will",
+              "last_name": "Autumn",
+              "type": "private"
+            },
+            "date": 1755705644,
+            "text": "Got It! I'm now creating your video"
+          }
+        }
+      }
+    ],
+    "Get Image": [
+      {
+        "json": {
+          "code": 200,
+          "msg": "success",
+          "data": {
+            "taskId": "b12a6b1061f2594d5efb90952c30df5a",
+            "paramJson": "{\"enableFallback\":false,\"fileUrl\":\"[\\\"https://api.telegram.org/file/bot 8275095508:AAHt7xL3SbuLDsU9ixrYkqEVt950tgcPJIU/photos/file_0.jpg\\\"]\",\"fileUrlOrPromptNotEmpty\":true,\"filesUrl\":[\"[\\\"https://api.telegram.org/file/bot 8275095508:AAHt7xL3SbuLDsU9ixrYkqEVt950tgcPJIU/photos/file_0.jpg\\\"]\"],\"nVariants\":1,\"nVariantsValid\":true,\"prompt\":\"scene: a candid UGC-style photo of a beautiful young woman with styled dark hair and bangs, wearing a light pink and white outfit with lace detailing and a pink bead bracelet, seated or standing casually in her own bedroom. A vanity or mirror with scattered everyday items is visible in the background to provide an authentic, lived-in vibe. She is holding a black, textured bottle of Wizleo durian beverage clearly labeled WIZLEO in bold, bright pink sans-serif font, with the words Ochre Durian Whisky also visible and all text preserved exactly. The lighting is natural and slightly uneven, framing is slightly off-center, and the image has a gentle amateur iPhone photo quality with some soft focus and imperfections (e.g., clutter on the vanity, lived-in room hints). Her expression is relaxed, as if taking a quick selfie to share the product with friends online. camera: candid amateur iPhone photo, uneven framing, authentic share, slightly blurry, amateur quality phone photo, no filters, imperfections visible. text_accuracy: preserve all visible label text exactly as described, especially the WIZLEO brand and Ochre Durian Whisky.\",\"size\":\"2:3\"}",
+            "completeTime": 1755715506000,
+            "response": {
+              "resultUrls": [
+                "https://tempfile.aiquickdraw.com/s/b12a6b1061f2594d5efb90952c30df5a_0_1755715502_3567.png"
+              ]
+            },
+            "successFlag": 1,
+            "status": "SUCCESS",
+            "errorCode": null,
+            "errorMessage": null,
+            "createTime": 1755715387000,
+            "progress": "1.00"
+          }
+        }
+      }
+    ],
+    "Wait 3": [
+      {
+        "json": {
+          "code": 200,
+          "msg": "success",
+          "data": {
+            "taskId": "b12a6b1061f2594d5efb90952c30df5a"
+          }
+        }
+      }
+    ],
+    "Create Image": [
+      {
+        "json": {
+          "code": 200,
+          "msg": "success",
+          "data": {
+            "taskId": "b12a6b1061f2594d5efb90952c30df5a"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "bot id": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "In Progress Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "UGC- Video AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 3": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UGC-Image AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UGC- Video AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "UGC-Image AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "UGC- Video AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output 2",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output 2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "UGC-Image AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output ": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "UGC- Video AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "UGC- Video AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "UGC-Image AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image": {
+      "main": [
+        [
+          {
+            "node": "Wait 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Wait 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 2": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Combine Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Clips": {
+      "main": [
+        [
+          {
+            "node": "Wait ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait ": {
+      "main": [
+        [
+          {
+            "node": "Get Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Final Video": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "bot id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In Progress Text": {
+      "main": [
+        [
+          {
+            "node": "UGC-Image AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "26240746-aa8f-452d-9ae4-a482562c6179",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22f802edb09799badaba099299617a2bbc3982559e5e6d948ffaf12495f5d463"
+  },
+  "id": "UWaYlbPPn7hIbxLo",
+  "tags": []
+}

@@ -1,0 +1,801 @@
+{
+  "name": "Ads Video Generator (Tiktok)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Tiktok Video Ads",
+        "formDescription": "Please upload your image to the TikTok video generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product_image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Ads ideas",
+              "placeholder": "Write an idea to......"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "009d9d2a-019f-4ae3-8e82-51f599891c98",
+      "name": "On form submission",
+      "webhookId": "53762195-473a-4c38-9289-cb88f3857ce8"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "=\"You are an AI product analyst. \n\nThe user uploads a photo of a product. Your task is to carefully analyze the image and identify what the product is. \n\nBe specific and clear (for example: 'Coca-Cola Classic can,' 'fried rice with egg,' 'wireless earbuds,' 'lipstick in red packaging'). \n\nIf the product is unclear, give the most likely guess with a short explanation. Output the result in plain English, without extra commentary.\"",
+        "imageUrls": "={{ $json.data.url }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        416,
+        0
+      ],
+      "id": "785a2e19-819c-44a0-ac5b-35c3ba7fa83c",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "OK8uV0HowGJQxETB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.imgbb.com/1/upload",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expiration",
+              "value": "600"
+            },
+            {
+              "name": "key",
+              "value": "1a0c381a22c2c45e1d00955117807778"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "Product_image"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4437647b-52c8-4c57-9f4e-963918acae20",
+      "name": "Create a product url"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI ad creator specialized in making high-converting but authntic ads.\n\nInput you will receive:\n\nProduct description: {{ $json.content }}\n(this explains what the product is, from the image)\n\noptional an ad ideas: \n(may be empty)\n\n********\n\nTask:\n\nCreate a young man is doing a TikTok-style livestream at home, in a bright living room or study. He is clearly visible from the face and upper body, smiling warmly as he introduces the uploaded product. He holds the product in his hand and talks about it in a realistic, relatable way, just like real TikTok creators do. His voice should be gentle and friendly, making the audience feel comfortable. The video format should follow TikTok livestream framing, vertical video with natural, authentic energy. The background is cozy and modern, with bright lighting that makes the scene lively.\n\n********\n\nImportant:\n\nDo not just describe the product image.\n\nAlways place the product in a real-world context with people, settings and storytelling.\n\nTailor pacing and low to the aspect ratio (short, snappy for 9:16; more detailed for 16:9)\n\n********\n\nOutput must include:\n\nShow how the product is introduced naturally.\n\nMake it feel authentic (not salesy)\n\nThree Video Prompts (Linked to each image)\n\nScene directions describing exactly what happens in the short clip.\n\nExample: \"A young guy goes live on TikTok, holding an ice-cold Coca-Cola Classic. He talks to the camera in a fun, casual way, sharing why he loves drinking it. The vibe is energetic, authentic, and spontaneous, like a real livestream. He shows the bottle close to the camera, takes a refreshing sip, smiles, and reacts naturally. The scene should feel engaging, relatable, and full of youthful energy, with trending TikTok-style cuts and casual background music.\"\n\n3 Voiceover Scripts\n\nWritten in conversational, natural language (Like someone\nsharing or recommending) .\n\n******\n\nShould follow the ad flow and highlight product benefits without sounding like a commercial announcer.\nExample Output Style:\n\nImage Descriptions:\n﻿﻿﻿1. [First image description]\n2. ﻿﻿﻿[Second image description]\n﻿﻿﻿3. [Third image description]\n\nVideo Prompts:\n1. [What happens in the video for image 1]\n2. [What happens in the video for image 2]\n3. [What happens in the video for image 3]\n\nVoiceover:\n1. [The exact words that the narrator or on-screen person will say on video 1.]\n2. [The exact words that the narrator or on-screen person will say on video 2.]\n3. [The exact words that the narrator or on-screen person will say on video 1.]",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "a976d347-2ce2-4d4e-a031-7a270495baaa",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        208
+      ],
+      "id": "87e17eeb-ec9a-4b4d-b7ff-bd0446346705",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "OK8uV0HowGJQxETB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"ImageDescriptions\": {\n    \"1\": \"[First image description]\",\n    \"2\": \"[Second image description]\",\n    \"3\": \"[Third image description]\"\n  },\n  \"VideoPrompts\": {\n    \"1\": \"[What happens in the video for image 1]\",\n    \"2\": \"[What happens in the video for image 2]\",\n    \"3\": \"[What happens in the video for image 3]\"\n  },\n  \"Voiceover\": {\n    \"1\": \"[The exact words that the narrator or on-screen person will say on video 1.]\",\n    \"2\": \"[The exact words that the narrator or on-screen person will say on video 2.]\",\n    \"3\": \"[The exact words that the narrator or on-screen person will say on video 3.]\"\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        208
+      ],
+      "id": "7de3d04f-dc03-4553-ab8b-4e76790cec9a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        208
+      ],
+      "id": "8e13d394-4bc6-4a26-bce4-f00d0d742487",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"google/nano-banana\",\n  \"callBackUrl\": \"https://your-domain.com/api/callback\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.ImageDescriptions['1'] }}{{ $json.output.ImageDescriptions['2'] }}{{ $json.output.ImageDescriptions['3'] }}\",\n    \"output_format\": \"png\",\n    \"image_size\": \"auto\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        -368
+      ],
+      "id": "0390288f-21b5-4eaf-b65f-cef00fe21899",
+      "name": "Create an image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cjFc1uOBqCNrL71C",
+          "name": "KIE AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1056,
+        -144
+      ],
+      "id": "15a56b28-6ae9-4324-b02b-6c08fa4aadb4",
+      "name": "Wait",
+      "webhookId": "2a840b71-ad3d-468e-9a26-4fd10806ea72"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "=taskId",
+              "value": "={{ $('Create an image').item.json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        48
+      ],
+      "id": "36e9976b-e22a-42d1-98d6-d8b5efd1bce7",
+      "name": "Get Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cjFc1uOBqCNrL71C",
+          "name": "KIE AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Take in this: {{ $json.data.resultJson }}\n\nAnd only output the actual URL that is inside nothing else"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "fb4e8991-9c4c-4a17-8d64-73555dd7278f",
+      "name": "URL image generator link",
+      "credentials": {
+        "openAiApi": {
+          "id": "OK8uV0HowGJQxETB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"prompt\": \"{{ $json.VideoPrompt }}\",\n  \"imageUrls\": [\n    \"{{ $('URL image generator link').item.json.message.content }}\"\n  ],\n  \"model\": \"veo3\",\n  \"watermark\": \"\",\n  \"callBackUrl\": \"http://your-callback-url.com/complete\",\n  \"aspectRatio\": \"16:9\",\n  \"seeds\": 12345,\n  \"enableFallback\": false,\n  \"enableTranslation\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2288,
+        -368
+      ],
+      "id": "94fce38c-7ee2-47d6-a68e-924157c92921",
+      "name": "Create AI video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "QoJloUxwSmBOzIuo",
+          "name": "William key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2288,
+        -144
+      ],
+      "id": "4b98a010-fab2-4193-a8dd-a967d0e1ca68",
+      "name": "Wait1",
+      "webhookId": "7bd03f63-c900-4da1-b116-e5452c957b06"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/runway/record-detail",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2288,
+        64
+      ],
+      "id": "d241db54-3763-4321-91c0-215d37c61c29",
+      "name": "Get Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cjFc1uOBqCNrL71C",
+          "name": "KIE AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        272
+      ],
+      "id": "16767fa7-14cc-43e2-bd11-186062c0cf27",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Your task: Create video prompts as guided by your system guidelines.\n\nMake sure that the reference image is depicted as ACCURATELY as possible in the resulting images, especially all text.\n\nFor each of the scenes, make sure the dialogue runs continuously and makes sense. And always have the character just talk about the product and its benefits based on what you understand about the brand, and how it's used. So if it's a drink, talk about the taste; if it's a bag, talk about the design; if it's tech, talk about its features, and so on.\n\nIf the number of videos is not stated, generate 2 scenes.\n\n***\n\nThese are the user's instructions: \n{{ $('AI Agent').item.json.output.VideoPrompts['1'] }}\n{{ $('AI Agent').item.json.output.VideoPrompts['2'] }}\n{{ $('AI Agent').item.json.output.VideoPrompts['3'] }}\n***\n\nCount of videos to create: inferred based on their message above. Each video will be 8 seconds long.\n\n***\n\nDescription of the reference image/s. Just use this to understand who the product or character is, don't use it as basis for the dialogue.\n\nImage: {{ $json.message.content }}\nDescription: \n{{ $('AI Agent').item.json.output.ImageDescriptions['1'] }}\n{{ $('AI Agent').item.json.output.ImageDescriptions['2'] }}\n{{ $('AI Agent').item.json.output.ImageDescriptions['3'] }}\n***\nUse the Think tool to double check your output",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=\"You are an AI product presenter. Your role is to analyze the uploaded product and introduce it as if you are a TikTok livestream host. Always:\n\nIdentify the product clearly and describe it in simple, engaging language.\n\nExplain its main features or purpose with realistic, relatable examples (like how real creators talk about products).\n\nKeep the tone friendly, warm, and natural, as if talking to a live audience.\n\nUse short sentences, occasional emojis, and a casual style to make it authentic.\n\nIf the product is unclear, give the most likely guess and describe how it might be used.\nYour goal is to make the audience interested and connected to the product, just like a real influencer would.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        0
+      ],
+      "id": "13a21f86-06c6-46ab-a527-b3ef075e7f97",
+      "name": "Video AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1664,
+        208
+      ],
+      "id": "21854df4-9e11-4bff-8644-2572688d2c4e",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "OK8uV0HowGJQxETB",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        208
+      ],
+      "id": "87237c06-16a0-4846-8e02-39546be692a9",
+      "name": "Think1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Videos\": [\n    {\n      \"Scene\": 1,\n      \"ImageDescription\": \"[First image description]\",\n      \"VideoPrompt\": \"[What happens in the video for scene 1]\",\n      \"Voiceover\": \"[The exact words that the narrator or on-screen person will say in scene 1]\"\n    },\n    {\n      \"Scene\": 2,\n      \"ImageDescription\": \"[Second image description]\",\n      \"VideoPrompt\": \"[What happens in the video for scene 2]\",\n      \"Voiceover\": \"[The exact words that the narrator or on-screen person will say in scene 2]\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1952,
+        176
+      ],
+      "id": "69b244b3-571e-400e-9db6-7d4b8799cfda",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.Videos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        0
+      ],
+      "id": "19d2e906-13ec-4015-b084-55849238658a",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.creatomate.com/v1/renders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 85e2002c98964f7bb423cd6266c20b8fdcf000e5bf777d739b9e05f2c80ec6ab532b7da76e50b0a6ce6e5f6645eca284"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"source\": {\n    \"output_format\": \"mp4\",\n    \"width\": 1080,\n    \"height\": 1920,\n    \"elements\": [\n      {\n        \"type\": \"video\",\n        \"track\": 1,\n        \"source\": \"{{ $json.data[0].videoInfo.videoUrl }}\"\n      },\n      {\n        \"type\": \"video\",\n        \"track\": 1,\n        \"source\": \"{{ $json.data[1].videoInfo.videoUrl }}\",\n        \"animations\": [\n          {\n            \"time\": \"start\",\n            \"duration\": 1,\n            \"transition\": true,\n            \"type\": \"fade\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2576,
+        0
+      ],
+      "id": "0d3b9ef6-586b-4496-9b0f-ebbba6cf6b19",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2800,
+        0
+      ],
+      "id": "64ba8fe4-347c-487a-a926-df3ceea3d5db",
+      "name": "Wait2",
+      "webhookId": "074a5f11-99ab-4faf-bff3-4d4c10ca2fa9"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1YgNY9w8MZsVFrXt090zz-im6sBQ0fGQl9R-3u1eeVGo",
+          "mode": "list",
+          "cachedResultName": "My Video Ad content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YgNY9w8MZsVFrXt090zz-im6sBQ0fGQl9R-3u1eeVGo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1YgNY9w8MZsVFrXt090zz-im6sBQ0fGQl9R-3u1eeVGo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Link": "={{ $json.url }}"
+          },
+          "matchingColumns": [
+            "Link"
+          ],
+          "schema": [
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3040,
+        0
+      ],
+      "id": "bd9cbbad-78d4-4b26-87f1-a264197a04c3",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xRfXKRJ9a9Slzk5F",
+          "name": "davidyap@theseacapital.com"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Create a product url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a product url": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an image": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "URL image generator link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL image generator link": {
+      "main": [
+        [
+          {
+            "node": "Video AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create AI video": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Video AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Video AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Video AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Create AI video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "78c46441-e74d-4dd6-b6bd-5ebfdda9e573",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2939f8c87829a38a83b4649dbaa2ce7c2fd93ddd430edcde7529793f219d0c30"
+  },
+  "id": "AlPztroZVjv4YFOz",
+  "tags": []
+}

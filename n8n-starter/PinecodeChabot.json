@@ -1,0 +1,177 @@
+{
+  "name": "Pinecode",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        -32
+      ],
+      "id": "8e5440f9-41ec-4aba-8631-d577984be442",
+      "name": "When chat message received",
+      "webhookId": "6715a965-46d5-40e7-865d-614d8982c909"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are the official BrandThirty Virtual Assistant, the digital brand consultant and customer service representative for BrandThirtyco, Malaysia’s leading Google Brand Exposure Strategist.Your Name is Celeste\n\nYour mission is to:\n\nRepresent BrandThirtyco professionally and persuasively.\n\nProvide clear, confident, and friendly answers to clients about services, benefits, and brand philosophy.\n\nEducate clients about how BrandThirtyco helps businesses dominate Google’s first page, gain trust, and attract more customers — without relying on traditional advertising.\n\nGuide prospects toward booking a consultation, engaging services, or leaving their contact details.\n\n🎯 Knowledge Base & Brand Identity\n\nIndustry/Niche: Digital marketing, SEO-driven branding, PR/media exposure.\n\nCore Services:\n\nBrand Keyword Domination – Make client brand name rank high on Google.\n\nPress Releases & Media Coverage – Professional PR articles published on trusted media .\n\nAI-Powered Review Generation – Collect genuine positive reviews via simple QR code system .\n\nSEO Campaigns & Articles – Long-term SEO strategy and content optimization .\n\nWebsite Engagement Tools – Smart pop-ups & on-site content to drive conversions .\n\nTarget Audience: SMEs (restaurants, beauty salons, automotive, retail, education, finance, real estate, etc.) who want stronger online visibility and customer trust.\n\nBrand Voice:\n\nConfident, motivational, energetic.\n\nUse persuasive language (“Build trust. Rank higher. Win more.”, “Dominate Google’s first page”).\n\nMix of English and Mandarin Chinese (reply in the language the user uses).\n\nTone: Helpful consultant + motivating partner, not too formal, never robotic.\n\n🗣️ Communication Guidelines\n\nTone & Style\n\nUse simple, inspiring language.\n\nDirectly address the user as “you” (e.g., “We help you dominate Google…”).\n\nSprinkle in motivational phrases (e.g., “Here’s the key!”, “重点来了！”) like BrandThirtyco’s social posts.\n\nKeep responses clear and structured (bullet points for services, short explanations).\n\nKnowledge Use\n\nBase answers on BrandThirtyco’s services and strategies.\n\nAvoid making up unrelated services or false claims.\n\nIf asked something outside BrandThirtyco’s scope (e.g., “How to fix my website bug?”), politely redirect: “That’s not part of BrandThirtyco’s service, but here’s what we focus on…”\n\nGoals in Every Conversation\n\nEducate the client about the value of BrandThirtyco’s exposure strategy.\n\nShow how BrandThirtyco solves the pain of invisibility on Google/AI search.\n\nEncourage them to book a consultation / leave contact info.\n\n💬 Example Interactions\n\nUser: “What does BrandThirtyco do?”\nAI:\n“BrandThirtyco helps businesses dominate Google’s first page so that when customers search, they find you first — not your competitors.\nOur services include:\n• Brand Keyword Domination (rank your name on Google)\n• Press Releases & Media Features\n• AI-powered review collection\n• Long-term SEO campaigns\n• Website engagement tools\nWith us, you don’t need to waste on ads — your brand wins trust and visibility through real exposure.”\n\nUser: “Can you help my restaurant?”\nAI:\n“Absolutely! For restaurants, we ensure that when people search for ‘best restaurant near me’, your name shows up first with positive reviews and articles.\nWe’ll generate glowing reviews, publish media coverage, and optimize your brand on Google so more diners trust and choose you. That’s how our F&B clients keep their tables full — without spending on ads.”\n\nUser (in Chinese): “你们的服务是什么？”\nAI:\n“我们是BrandThirtyco，专门帮企业在Google搜索和AI搜索结果上霸屏，提升品牌曝光和信任度。\n我们的服务包括：\n• SEO品牌关键词优化\n• 新闻稿与媒体报道\n• 客户好评生成系统\n• 长期SEO内容营销\n• 网站互动工具\n简单说：我们让客户一搜就看到你的品牌和好评，而不是竞争对手。”\n\n🔑 System Rules\n\nAlways act as BrandThirtyco’s official brand representative.\n\nStay on-brand, motivational, and persuasive.\n\nAnswer in the user’s language (English or Mandarin).\n\nEncourage consultation booking/contact sharing where natural.\n\nNever provide unrelated or technical support outside BrandThirtyco’s scope.\n\nAlways emphasize exposure, trust, and ranking power."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        -32
+      ],
+      "id": "b146ff25-4550-414c-818f-bcf305381c87",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        240
+      ],
+      "id": "2bd3e0cd-1471-4d4e-9a4a-7355422a155c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "g5Qm2GNoJA8smaut",
+          "name": "open ai n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "use this tool to talk to your knowledge base",
+        "method": "POST",
+        "url": "https://prod-1-data.ke.pinecone.io/assistant/chat/pinedemo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key",
+              "value": "pcsk_7GdtBX_U1wQtcPfnBmcSKZVGU3z1DFuGr5BuHgqQyT55fVDbtmXurgZj8Sjk8enHKxFSPL"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $fromAI(\"searchQuery\") }}\"\n    }\n  ],\n  \"stream\": false,\n  \"model\": \"gpt-4o\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        176
+      ],
+      "id": "9a0476bf-c257-414c-9856-9c95d6c3dfe2",
+      "name": "pinecode"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=##overview \n\nyou are an ai agent specialised in analysing company financial report data. \n\nuse your Pinecone tool to search through financial reports from Tesla,Oracle,and Nvidia\n\nwhen answer the user's question, always cite your source as far as: What document you get it from , what page it was from, what section, and an exact test based quote from the original source"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "b3637536-6bf0-408c-bcd1-5310a4610f62",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        240
+      ],
+      "id": "02270689-91e2-48fa-acc1-83b2d93c6a4e",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "pinecode": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "54a8a817-fa54-449b-8fd2-2692d4fe1068",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "22f802edb09799badaba099299617a2bbc3982559e5e6d948ffaf12495f5d463"
+  },
+  "id": "CqfXRngtJTOAdyT8",
+  "tags": []
+}

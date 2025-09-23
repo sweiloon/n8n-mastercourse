@@ -1,0 +1,1087 @@
+{
+  "name": "Tutorial节点解释",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### 点击触发\n用于本地调试，无需外部事件，就能手动启动，整个流程",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-336, -224],
+      "typeVersion": 1,
+      "id": "73796ae2-e4c7-42bf-8984-a8d49735d26b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-256, -112],
+      "id": "4db2c800-a1f7-4758-ba6a-133026d73cb9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "content": "### 按照时间间隔自动定期触发\n做周期性任务比如每天发帖，生成报告，批量处理任务",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-16, -224],
+      "typeVersion": 1,
+      "id": "e88f750c-f338-4698-aab5-100522f8f0a2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### 当外部系统向这个专属URL发送HTTP 请求触发时",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [304, -224],
+      "typeVersion": 1,
+      "id": "dbe15c82-fb4b-404a-aea3-63c7f146983b",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### 在线表单被用户提交时触发\n用于收集用户输入",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-336, 112],
+      "typeVersion": 1,
+      "id": "3dc6f1bb-b2b7-4098-84b8-5e05ad2ca75a",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "### 被另外一个工作流调用时触发\n用于将大型流程拆分成子流程，重复利用，便于维护",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-16, 112],
+      "typeVersion": 1,
+      "id": "b985c626-f937-405e-b91a-fc8b439be2a3",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### 当接收到消息时候触发\n可用于搭建聊天机器人，自动响应用户输入或关键词",
+        "height": 288,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [304, 112],
+      "typeVersion": 1,
+      "id": "b3f1f45f-ccb3-4c74-b840-63379b3acac2",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### 被外部应用的时间触发时\n\n## 例子：",
+        "height": 304,
+        "width": 912
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-336, 448],
+      "typeVersion": 1,
+      "id": "b1262bf8-60b1-466a-988c-7fe05d155086",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "## 触发节点 \n",
+        "height": 1104,
+        "width": 1040,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-400, -304],
+      "typeVersion": 1,
+      "id": "26492087-a077-479c-8aeb-28ca86dcbab9",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{}]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [48, -112],
+      "id": "877fd6d6-e0b7-4e0f-865e-b210aa4d4714",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "path": "d24e7896-84f1-4192-aad4-6fbac4c8af63",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [352, -112],
+      "id": "2fdcfd10-e2e9-4c5f-a974-84898e56f459",
+      "name": "Webhook",
+      "webhookId": "d24e7896-84f1-4192-aad4-6fbac4c8af63"
+    },
+    {
+      "parameters": {
+        "formTitle": "Contact",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [-272, 240],
+      "id": "ce5fd807-fd00-4805-bfe6-52fdc97ad37a",
+      "name": "On form submission",
+      "webhookId": "770b0fda-55d5-4e11-bf7a-d685d890913b"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [32, 240],
+      "id": "56b73094-fcd9-41b0-ba89-a53d669718cd",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [368, 240],
+      "id": "f2b50794-261f-45db-96ce-2ea9cdf2dc24",
+      "name": "When chat message received",
+      "webhookId": "5b41f415-5cf0-46f6-a1c9-a2875b742b52"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookTrigger",
+      "typeVersion": 1,
+      "position": [48, 560],
+      "id": "90a2b5e3-bf21-4616-88ad-6d0dd0f19347",
+      "name": "Facebook Trigger",
+      "webhookId": "bd731c27-c249-4d18-8a2b-9459cdd6efc2"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [368, 560],
+      "id": "ab129d30-d8e0-47f8-96d7-7bf0a72389f7",
+      "name": "Notion Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## AI 智能体\n",
+        "height": 1104,
+        "width": 1248,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [800, -304],
+      "typeVersion": 1,
+      "id": "3f9c5ebb-8d17-48d6-87da-9e8ca1e9ab69",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [1024, -224],
+      "id": "7b0603f3-152c-4ff0-8cdf-22196a01fc7c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [912, 32],
+      "id": "a905dafa-3b9d-466a-8bbb-8effadf7626b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "g5Qm2GNoJA8smaut",
+          "name": "open ai n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 选择大模型 (AI头脑）",
+        "height": 784,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [848, -48],
+      "typeVersion": 1,
+      "id": "1cad760b-27f6-41c7-aa3c-5d32c034f97a",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [912, 192],
+      "id": "3211cb69-5ea3-4d62-9f35-d95f46687985",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "7IayGS1uswnBCeVs",
+          "name": "DeepSeek account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [912, 368],
+      "id": "e7d50d58-5b4d-4cc6-b095-1dfa594a764a",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [1136, 0],
+      "id": "569a0504-cfdc-466c-8fa1-e998faeda56a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "pineconeIndex": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [1312, 32],
+      "id": "5954fbfa-a42c-4b88-ba7e-d33c6db6971b",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "TFZAoo3NMbIzz4Zk",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [1328, 192],
+      "id": "da29bc7c-47bd-4dd0-b9b4-03684df65cdc",
+      "name": "Send a message in Gmail",
+      "webhookId": "5082492f-79fc-4e5c-a07d-528277944ec4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y4fc2Lz9KsmU6QhI",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 外部工具 （AI 有手脚使用工具）",
+        "height": 784,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [1264, -48],
+      "typeVersion": 1,
+      "id": "df776dfe-bcc7-4974-a931-df69c19c1367",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [1328, 384],
+      "id": "f736854c-75f1-4961-9b1a-975c03c8aaa4",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "STwOAVNqG5sP5VgN",
+          "name": "apipie-google-acc"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [1328, 576],
+      "id": "756ed3ca-e738-4e1f-9207-831105c42754",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "EEA3t3GauK1OCfsM",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [1504, 192],
+      "id": "9cbab1f0-7b50-4d57-a2d6-dcd4dc836711",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [1504, 384],
+      "id": "9699e58d-62cc-4ce1-a9a2-aa66defdb921",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.1,
+      "position": [1504, 576],
+      "id": "2c5b518c-120f-4966-a96c-44f7c7179ea2",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [1840, 16],
+      "id": "0e5a7e45-07d2-4732-b6e9-07a479275578",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "content": "### 规定输出格式",
+        "height": 224,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [1776, -48],
+      "typeVersion": 1,
+      "id": "d5d08863-67b0-4550-9e8f-872e03c0f66b",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "## 应用与其他节点 \n",
+        "height": 1808,
+        "width": 1248,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2112, -304],
+      "typeVersion": 1,
+      "id": "687325a4-fe78-42b1-931d-828d456c9055",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "### 谷歌",
+        "height": 224,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, -208],
+      "typeVersion": 1,
+      "id": "f36f36f7-b227-44a2-99ba-b37bbf35d6e9",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [2240, -160],
+      "id": "1e8dbe04-3ce2-4e18-b44d-2889491a7516",
+      "name": "Update a document"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFile",
+        "fileToWatch": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [2480, -160],
+      "id": "140c48cb-4293-409a-91c2-96afc7fd56db",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "iBQQKMYYIxxa9oVn",
+          "name": "magicpattern@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "createAcl": {},
+        "createBody": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.googleCloudStorage",
+      "typeVersion": 1,
+      "position": [2928, -160],
+      "id": "4997aa4e-0eef-4f71-b0c6-9dc6ad74eb07",
+      "name": "Google Cloud Storage"
+    },
+    {
+      "parameters": {
+        "propertyId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "metricsGA4": {
+          "metricValues": [{}]
+        },
+        "dimensionsGA4": {
+          "dimensionValues": [{}]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleAnalytics",
+      "typeVersion": 2,
+      "position": [2704, -160],
+      "id": "59c62a79-5209-4282-9c44-54dcfa0b9f82",
+      "name": "Google Analaytics"
+    },
+    {
+      "parameters": {
+        "content": "### 微软",
+        "height": 224,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, 64],
+      "typeVersion": 1,
+      "id": "650a4d6c-a175-48d0-9fff-b2e0729789e3",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [2240, 112],
+      "id": "f6fd68de-f59c-4dde-8bdd-bf856df6f671",
+      "name": "Microsoft Outlook Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "worksheet",
+        "workbook": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2.1,
+      "position": [2480, 112],
+      "id": "e14e5c5e-2661-4c70-a746-2ad5997c62c9",
+      "name": "Get sheets"
+    },
+    {
+      "parameters": {
+        "event": "newChannel",
+        "teamId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.microsoftTeamsTrigger",
+      "typeVersion": 1,
+      "position": [2704, 112],
+      "id": "a9cac48b-facb-4d5b-8fbd-9a3d5f49f0be",
+      "name": "Microsoft Teams Trigger",
+      "webhookId": "38ac690c-b431-43b4-88d1-6e6dc5784a28"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftToDo",
+      "typeVersion": 1,
+      "position": [2944, 112],
+      "id": "79d39c4b-3036-4d54-97ab-aecfc0c09d68",
+      "name": "Create a task"
+    },
+    {
+      "parameters": {
+        "content": "### Social Media",
+        "height": 224,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, 336],
+      "typeVersion": 1,
+      "id": "becf79c5-3f2c-4fe7-a0c4-73a3162242e2",
+      "name": "Sticky Note15"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "update",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [2240, 400],
+      "id": "6abc5ca0-f511-40f7-bc1d-d09fe180a5ed",
+      "name": "Youtube"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookTrigger",
+      "typeVersion": 1,
+      "position": [2448, 400],
+      "id": "ec52f76d-3e6a-47bc-9025-bbbfc77c424f",
+      "name": "Facebook Trigger1",
+      "webhookId": "461c8084-c161-4004-bd16-4d3675af891f"
+    },
+    {
+      "parameters": {
+        "resource": "chat"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2640, 400],
+      "id": "1d3148b3-52e4-45f0-ae26-daf486e6a4ed",
+      "name": "Get a chat",
+      "webhookId": "72c3c2ca-9afd-42e5-8b18-d09478fac993",
+      "credentials": {
+        "telegramApi": {
+          "id": "46zw0aSZUHGbOY4G",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [2832, 400],
+      "id": "a3f1a812-9f58-46a8-a110-80b00930f549",
+      "name": "Whatsapp",
+      "webhookId": "308c6136-778d-4699-bacf-3925b78f5fdf"
+    },
+    {
+      "parameters": {
+        "updates": ["messages"],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [-240, 560],
+      "id": "6c9e3301-c8cf-446b-8e2e-73b5265f213a",
+      "name": "WhatsApp Trigger",
+      "webhookId": "1572a833-c76f-47a7-8e77-7c4e24b86f87"
+    },
+    {
+      "parameters": {
+        "content": "### 电商",
+        "height": 224,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, 624],
+      "typeVersion": 1,
+      "id": "7c14eacf-fa9c-4bde-939e-e49ad5ef344f",
+      "name": "Sticky Note16"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.googleAds",
+      "typeVersion": 1,
+      "position": [2240, 688],
+      "id": "eb611679-67cd-43c5-bd96-d8a2ecf700af",
+      "name": "Google Ads"
+    },
+    {
+      "parameters": {
+        "topic": "app/uninstalled"
+      },
+      "type": "n8n-nodes-base.shopifyTrigger",
+      "typeVersion": 1,
+      "position": [2480, 688],
+      "id": "6b262ea8-23c9-4edb-a9d0-8ad08e7a89e5",
+      "name": "Shopify Trigger",
+      "webhookId": "05d776ac-07a1-49b5-beb6-b1c9b402e017"
+    },
+    {
+      "parameters": {
+        "event": "coupon.created"
+      },
+      "type": "n8n-nodes-base.wooCommerceTrigger",
+      "typeVersion": 1,
+      "position": [2704, 688],
+      "id": "51d4899e-d3b9-4768-88a3-a0411b503b3c",
+      "name": "WooCommerce Trigger",
+      "webhookId": "a5586d24-158f-410a-b325-0e5c0bd01e18"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [2944, 688],
+      "id": "e8d3df25-de92-493f-b08e-81a27924ce06",
+      "name": "Wordpress"
+    },
+    {
+      "parameters": {
+        "content": "### 数据储存与笔记",
+        "height": 224,
+        "width": 1120
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, 912],
+      "typeVersion": 1,
+      "id": "62bfea5c-216c-4c0a-8388-3c5b375e64df",
+      "name": "Sticky Note17"
+    },
+    {
+      "parameters": {
+        "content": "### 万能节点",
+        "height": 224,
+        "width": 1120,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [2160, 1200],
+      "typeVersion": 1,
+      "id": "1fd9c8fb-a1ea-45ea-a09d-1d024e352512",
+      "name": "Sticky Note18"
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "events": ["check_run"],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [2240, 960],
+      "id": "8c52a59e-cfc3-4894-8c33-a4bc2b0f11a1",
+      "name": "Github Trigger",
+      "webhookId": "13ad88fa-3dc5-4ab9-9e4e-5c4dc85017cf"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [2448, 960],
+      "id": "a3c788c6-008e-4b73-8e2e-6094ebeab726",
+      "name": "Notion Trigger1"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [2848, 960],
+      "id": "ea8a57c8-5960-4ab0-905c-354d95f0bc62",
+      "name": "Insert rows in a table"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "tableName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "additionalFields": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTrigger",
+      "typeVersion": 1,
+      "position": [3040, 960],
+      "id": "de0e6958-9ee5-46dc-8d8e-721d42627a27",
+      "name": "Postgres Trigger"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2288, 1248],
+      "id": "efc304fa-02da-4bb7-9774-d093176dc181",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "path": "21e7c1af-2836-4ede-848d-6b2e80158fd4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [2512, 1248],
+      "id": "70b6353e-b1f3-4cc1-ad70-b035ef7adc54",
+      "name": "Webhook1",
+      "webhookId": "21e7c1af-2836-4ede-848d-6b2e80158fd4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1,
+      "position": [2768, 1248],
+      "id": "f32961b4-cb7a-4091-b401-89ea746cc91b",
+      "name": "Respond to Chat"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2976, 1248],
+      "id": "ff44cf61-b69f-40e7-b785-769a52559190",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "resource": "user",
+        "user": {
+          "__rl": true,
+          "mode": "username",
+          "value": ""
+        }
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [3024, 400],
+      "id": "624e7ae7-35d9-45b9-b7e4-c25bd1457632",
+      "name": "Twitter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [912, 560],
+      "id": "511caa3d-cc29-4156-8364-8ee79a252dde",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dTvOhT8Y6ec5yTyr",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [2656, 960],
+      "id": "5a6fc3ae-7492-44c8-95c8-76220c0ae3ce",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "05GxI1qaUNKgyxxh",
+          "name": "Supabase account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [[]]
+    },
+    "Google Analaytics": {
+      "main": [[]]
+    },
+    "Microsoft Outlook Trigger": {
+      "main": [[]]
+    },
+    "Microsoft Teams Trigger": {
+      "main": [[]]
+    },
+    "Facebook Trigger1": {
+      "main": [[]]
+    },
+    "Get a chat": {
+      "main": [[]]
+    },
+    "WooCommerce Trigger": {
+      "main": [[]]
+    },
+    "Notion Trigger1": {
+      "main": [[]]
+    },
+    "Insert rows in a table": {
+      "main": [[]]
+    },
+    "Webhook1": {
+      "main": [[]]
+    },
+    "Respond to Chat": {
+      "main": [[]]
+    },
+    "Whatsapp": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a5225204-b6bf-48c2-a7d9-609f512b2cfc",
+  "meta": {
+    "instanceId": "22f802edb09799badaba099299617a2bbc3982559e5e6d948ffaf12495f5d463"
+  },
+  "id": "BPRAkA3YL7qmid3b",
+  "tags": []
+}
